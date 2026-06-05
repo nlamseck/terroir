@@ -15,7 +15,7 @@ terroir/
 ├── css/
 │   └── style.css       (834 lignes)  — design system complet, dark wine/gold theme
 ├── js/
-│   ├── app.js          (330 lignes)  — logique principale
+│   ├── app.js          (329 lignes)  — logique principale
 │   ├── domaines.js     (1 332 lignes) — 1 331 domaines de Bourgogne [id, name, lat, lng, url]
 │   └── aoc.js          (0 lignes)    — vide, remplacé par le GeoJSON
 └── data/
@@ -86,8 +86,8 @@ const state = {
 
 ### Carte
 - Fond : **CartoDB dark_all** (`basemaps.cartocdn.com/dark_all/`)
-- Centre : `[47.05, 4.85]`, zoom 8, minZoom 7, maxZoom 16
-- maxBounds serrés sur la Bourgogne : `[[45.5, 3.2], [48.6, 6.2]]`, viscosité 0.85
+- Centre : `[47.05, 4.85]`, zoom 8, minZoom 5, maxZoom 16
+- Pas de `maxBounds` — navigation libre sur toute la France
 - Zoom control en bas à droite (`zoomControl: false` dans L.map, ajouté manuellement)
 
 ### Couche AOC (`initAOC()` — async)
@@ -122,7 +122,9 @@ const state = {
 
 ### UI
 - Sidebar burger : `setupSidebar()` — toggle `.open` / backdrop `.visible`
-- Recherche : `setupSearch()` — autocomplete sur `DOMAINES`, min 2 chars, 8 résultats, clic → `setView` zoom 13
+- Recherche : `setupSearch()` — autocomplete sur `DOMAINES`, min 2 chars, 8 résultats
+  - Clic → `setView([lat, lng], 13)` + `map.once('zoomend', () => marker.openPopup())`
+  - Le `data-id` est stocké sur chaque `.search-item` pour retrouver le marker via `state.domainMarkers`
 - Backdrop : classe `.visible` (pas `.active`) pour la sidebar
 
 ### Séquence d'init (DOMContentLoaded)
@@ -159,3 +161,4 @@ setupSearch();
 - Le backdrop sidebar utilise `.visible`, pas `.active` (`.active` est pour `.overlay-backdrop` dans d'autres contextes)
 - `initAOC()` est async et doit être `await`-ée avant `initDomaines()`
 - Ne jamais appeler `state.aocLayer.resetStyle()` si `state.aocLayer` est null
+- Ne pas remettre `maxBounds` sans retirer aussi `maxBoundsViscosity` — les deux vont ensemble
