@@ -199,15 +199,17 @@ function initDomaines() {
       icon: L.divIcon({ className: 'domaine-marker' })
     });
 
+    const desc = domaine.description || 'Domaine viticole de Bourgogne.';
     const popupContent = `
       <div class="tp-photo">
         <span class="tp-photo-label">W.I.P</span>
       </div>
       <div class="tp-body">
         <p class="tp-name">${domaine.name}</p>
-        <p class="tp-desc">Description à venir.</p>
+        <p class="tp-desc">${desc.length > 80 ? desc.slice(0, 80) + '…' : desc}</p>
+        <a class="tp-btn tp-btn-primary" href="domaine.html?id=${domaine.id}">Voir le domaine →</a>
         ${domaine.url
-          ? `<a class="tp-btn" href="${domaine.url}" target="_blank" rel="noopener">Visiter le site ↗</a>`
+          ? `<a class="tp-btn" href="${domaine.url}" target="_blank" rel="noopener" style="margin-top:5px">Visiter le site ↗</a>`
           : ''
         }
       </div>

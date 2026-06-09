@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terroir — Vin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.page { overflow-y: auto; height: auto; min-height: 100vh; }
+
+    /* ── TOP BAR ── */
+    .wt-bar {
+      position: sticky; top: 0; z-index: 1000;
+      height: 60px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; background: rgba(11,4,8,0.97);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+    .wt-back {
+      display: flex; align-items: center; gap: 6px; color: var(--text2);
+      text-decoration: none; font-size: 14px; font-weight: 500; transition: color var(--ease);
+    }
+    .wt-back:hover { color: var(--gold); }
+    .wt-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .wt-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--text1); }
+
+    /* ── HERO ── */
+    .wt-hero {
+      min-height: 300px; position: relative; overflow: hidden; display: flex; align-items: flex-end;
+    }
+    .wt-hero-bg { position: absolute; inset: 0; }
+    .wt-hero-bg.rouge {
+      background:
+        radial-gradient(ellipse at 20% 60%, rgba(139,26,47,0.5) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(80,10,20,0.3) 0%, transparent 55%),
+        linear-gradient(150deg, #120308 0%, #0b0408 100%);
+    }
+    .wt-hero-bg.blanc {
+      background:
+        radial-gradient(ellipse at 20% 60%, rgba(201,148,74,0.3) 0%, transparent 60%),
+        radial-gradient(ellipse at 80% 20%, rgba(160,112,48,0.2) 0%, transparent 55%),
+        linear-gradient(150deg, #0e0b04 0%, #0b0408 100%);
+    }
+    .wt-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,4,8,1) 0%, rgba(11,4,8,0.35) 65%, transparent 100%);
+    }
+    .wt-hero-content {
+      position: relative; z-index: 1; padding: 48px 24px 38px;
+      max-width: 860px; width: 100%; margin: 0 auto;
+    }
+    .wt-type-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 14px; border-radius: 14px; font-size: 11px; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 14px;
+    }
+    .wt-type-badge.rouge { background: rgba(139,26,47,0.28); border: 1px solid rgba(139,26,47,0.55); color: #E06878; }
+    .wt-type-badge.blanc { background: rgba(201,148,74,0.2); border: 1px solid rgba(201,148,74,0.45); color: var(--gold); }
+
+    .wt-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(28px, 5vw, 56px);
+      font-weight: 700; color: white; line-height: 1.1; margin-bottom: 10px;
+    }
+    .wt-subtitle { font-size: 14px; color: rgba(242,234,227,0.55); letter-spacing: 0.3px; }
+    .wt-subtitle a { color: rgba(201,148,74,0.75); text-decoration: none; transition: color var(--ease); }
+    .wt-subtitle a:hover { color: var(--gold); }
+
+    /* ── MAIN ── */
+    .wt-main { max-width: 860px; margin: 0 auto; padding: 48px 24px 96px; display: flex; flex-direction: column; gap: 48px; }
+    .wt-section-title {
+      font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--text1);
+      margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+
+    /* ── DETAILS GRID ── */
+    .wt-details-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
+    .wt-detail-cell {
+      padding: 14px 16px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .wt-detail-cell label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.1px; color: var(--text3);
+    }
+    .wt-detail-cell span { font-size: 15px; color: var(--text1); font-weight: 500; }
+    .wt-detail-cell.highlight span { color: var(--gold); }
+
+    /* ── DESCRIPTION ── */
+    .wt-desc { font-size: 14px; line-height: 1.78; color: var(--text2); }
+
+    /* ── TAGS ── */
+    .wt-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+    .wt-tag {
+      padding: 6px 14px; background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+      border-radius: 20px; color: var(--text2); font-size: 13px;
+    }
+    .wt-tag.terroir { background: rgba(201,148,74,0.08); border-color: rgba(201,148,74,0.18); color: var(--gold-dim); }
+
+    /* ── BUY BLOCK ── */
+    .wt-buy {
+      display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+      padding: 24px; background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border); border-radius: var(--r);
+    }
+    .wt-price {
+      font-family: 'Playfair Display', serif; font-size: 38px; font-weight: 700; color: var(--text1);
+    }
+    .wt-price-unit { font-size: 16px; color: var(--text3); font-family: 'Inter', sans-serif; font-weight: 400; }
+    .wt-buy-info { flex: 1; min-width: 160px; }
+    .wt-buy-info p { font-size: 12px; color: var(--text3); line-height: 1.6; margin-top: 4px; }
+
+    .wt-btn-buy {
+      padding: 14px 28px; background: var(--wine); border: none; border-radius: var(--r-sm);
+      color: white; font-size: 15px; font-family: inherit; font-weight: 700;
+      cursor: pointer; transition: background var(--ease), transform 0.1s;
+      white-space: nowrap;
+    }
+    .wt-btn-buy:hover { background: var(--wine-bright); }
+    .wt-btn-buy:active { transform: scale(0.98); }
+
+    /* ── MODAL ── */
+    .wt-modal-backdrop {
+      position: fixed; inset: 0; z-index: 800; background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      opacity: 0; pointer-events: none; transition: opacity var(--ease);
+      display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .wt-modal-backdrop.active { opacity: 1; pointer-events: all; }
+
+    .wt-modal {
+      width: 100%; max-width: 420px; background: var(--surface2);
+      border: 1px solid var(--border2); border-radius: var(--r);
+      box-shadow: 0 32px 80px rgba(0,0,0,0.75), 0 0 0 1px rgba(201,148,74,0.1);
+      padding: 32px; display: flex; flex-direction: column; gap: 18px;
+      transform: translateY(12px) scale(0.97);
+      transition: transform var(--ease);
+    }
+    .wt-modal-backdrop.active .wt-modal { transform: translateY(0) scale(1); }
+
+    .wt-modal h3 {
+      font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--text1);
+    }
+    .wt-modal-wine { font-size: 14px; color: var(--text2); line-height: 1.6; }
+    .wt-modal-wine strong { color: var(--text1); }
+    .wt-modal-wine .wt-modal-price { font-size: 22px; font-weight: 700; color: var(--gold); display: block; margin-top: 4px; }
+
+    .wt-modal-note {
+      font-size: 12px; color: var(--text3); line-height: 1.65;
+      padding: 12px 14px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+    }
+
+    .wt-modal-actions { display: flex; gap: 10px; margin-top: 4px; }
+    .wt-modal-confirm {
+      flex: 1; padding: 12px; background: var(--wine); border: none; border-radius: var(--r-sm);
+      color: white; font-size: 14px; font-family: inherit; font-weight: 700;
+      cursor: pointer; transition: background var(--ease);
+    }
+    .wt-modal-confirm:hover { background: var(--wine-bright); }
+    .wt-modal-cancel {
+      padding: 12px 20px; background: none; border: 1px solid var(--border);
+      border-radius: var(--r-sm); color: var(--text2); font-size: 14px;
+      font-family: inherit; cursor: pointer; transition: all var(--ease);
+    }
+    .wt-modal-cancel:hover { border-color: var(--text2); color: var(--text1); }
+
+    /* ── NOT FOUND ── */
+    .wt-not-found {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 60vh; gap: 16px; color: var(--text2); font-size: 16px; text-align: center;
+    }
+    .wt-not-found a { color: var(--gold); text-decoration: none; font-weight: 600; }
+  </style>
+</head>
+<body class="page">
+
+<header class="wt-bar">
+  <a href="index.html" id="backLink" class="wt-back">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Domaine
+  </a>
+  <div class="wt-logo">Terroir</div>
+  <div></div>
+</header>
+
+<section class="wt-hero" id="wineHero">
+  <div class="wt-hero-bg" id="heroBg"></div>
+  <div class="wt-hero-overlay"></div>
+  <div class="wt-hero-content">
+    <div class="wt-type-badge" id="typeBadge"></div>
+    <h1 class="wt-title" id="wineTitle">—</h1>
+    <p class="wt-subtitle" id="wineSubtitle"></p>
+  </div>
+</section>
+
+<main class="wt-main" id="mainContent">
+
+  <!-- Détails -->
+  <section>
+    <h2 class="wt-section-title">Fiche technique</h2>
+    <div class="wt-details-grid" id="detailsGrid"></div>
+  </section>
+
+  <!-- Description -->
+  <section>
+    <h2 class="wt-section-title">Notes de dégustation</h2>
+    <p class="wt-desc" id="wineDesc"></p>
+  </section>
+
+  <!-- Tags terroir -->
+  <section>
+    <h2 class="wt-section-title">Terroir &amp; arômes</h2>
+    <div class="wt-tags" id="wineTags"></div>
+  </section>
+
+  <!-- Achat -->
+  <section>
+    <h2 class="wt-section-title">Commander</h2>
+    <div class="wt-buy">
+      <div>
+        <div class="wt-price" id="winePrice">—</div>
+        <div class="wt-price-unit">la bouteille</div>
+      </div>
+      <div class="wt-buy-info">
+        <p id="buyInfo"></p>
+      </div>
+      <button class="wt-btn-buy" id="buyBtn">Acheter</button>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modale confirmation -->
+<div class="wt-modal-backdrop" id="modalBackdrop">
+  <div class="wt-modal">
+    <h3>Confirmer la commande</h3>
+    <div class="wt-modal-wine">
+      <strong id="modalWineName"></strong>
+      <span class="wt-modal-price" id="modalPrice"></span>
+    </div>
+    <p class="wt-modal-note" id="modalNote">
+      Vous allez être redirigé vers le site officiel du domaine sur vins-bourgogne.fr pour finaliser votre commande.
+    </p>
+    <div class="wt-modal-actions">
+      <button class="wt-modal-confirm" id="modalConfirm">Confirmer →</button>
+      <button class="wt-modal-cancel" id="modalCancel">Annuler</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/domaines.js"></script>
+<script src="js/wines.js"></script>
+<script>
+const DESCRIPTIONS = {
+  rouge: 'Ce vin rouge de Bourgogne exprime avec élégance les caractéristiques de son appellation. En bouche, les tannins soyeux soutiennent une matière fine et persistante. La finale, longue et minérale, révèle toute la complexité du terroir bourguignon.',
+  blanc: 'Ce blanc de Bourgogne offre un nez expressif et minéral, caractéristique de son appellation. La bouche est ample, portée par une acidité vive qui confère de la fraîcheur et du potentiel de garde. La finale laisse une belle empreinte saline.',
+};
+
+let wine = null;
+let domaine = null;
+
+function openModal() {
+  document.getElementById('modalWineName').textContent = `${wine.name} ${wine.millesime}`;
+  document.getElementById('modalPrice').textContent = `${wine.price} €`;
+
+  const domName = domaine ? domaine.name : 'ce domaine';
+  document.getElementById('modalNote').textContent =
+    `Vous allez être redirigé vers le site officiel de ${domName} sur vins-bourgogne.fr pour finaliser votre commande.`;
+
+  document.getElementById('modalBackdrop').classList.add('active');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('active');
+}
+
+function confirmPurchase() {
+  const clicks = JSON.parse(localStorage.getItem('terroir_clicks') || '[]');
+  clicks.push({ domaine_id: wine.domaine_id, wine_id: wine.id, timestamp: Date.now() });
+  localStorage.setItem('terroir_clicks', JSON.stringify(clicks));
+
+  const url = domaine && domaine.url ? domaine.url : 'https://www.vins-bourgogne.fr';
+  window.open(url, '_blank', 'noopener');
+  closeModal();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const id = new URLSearchParams(window.location.search).get('id');
+  wine = id ? (WINES.find(w => w.id === id) || null) : null;
+
+  if (!wine) {
+    document.getElementById('mainContent').style.display = 'none';
+    document.getElementById('wineHero').style.display = 'none';
+    document.getElementById('modalBackdrop').style.display = 'none';
+    document.body.insertAdjacentHTML('beforeend',
+      '<div class="wt-not-found"><p>Vin introuvable.</p><a href="index.html">← Retour à la carte</a></div>');
+    return;
+  }
+
+  domaine = DOMAINES.find(d => d.id === wine.domaine_id) || null;
+
+  // Back link → domaine
+  const backLink = document.getElementById('backLink');
+  backLink.href = `domaine.html?id=${wine.domaine_id}`;
+  backLink.querySelector('svg').nextSibling.textContent = ' ' + (domaine ? domaine.name : 'Domaine');
+
+  document.title = `Terroir — ${wine.name} ${wine.millesime}`;
+
+  // Hero
+  document.getElementById('heroBg').className = `wt-hero-bg ${wine.type}`;
+  const badge = document.getElementById('typeBadge');
+  badge.className = `wt-type-badge ${wine.type}`;
+  badge.textContent = wine.type === 'rouge' ? 'Vin rouge' : 'Vin blanc';
+
+  document.getElementById('wineTitle').textContent = wine.name;
+
+  const domName = domaine ? domaine.name : 'Bourgogne';
+  const sub = document.getElementById('wineSubtitle');
+  sub.innerHTML = domaine
+    ? `<a href="domaine.html?id=${wine.domaine_id}">${domName}</a> · ${wine.appellation}`
+    : `${domName} · ${wine.appellation}`;
+
+  // Details grid
+  const classifColors = { 'Grand Cru': 'var(--gold)', '1er Cru': '#C07040', 'Village': 'var(--text1)', 'Régionale': 'var(--text2)' };
+  const classifColor = classifColors[wine.classif] || 'var(--text1)';
+  document.getElementById('detailsGrid').innerHTML = `
+    <div class="wt-detail-cell">
+      <label>Cépage</label><span>${wine.cepage}</span>
+    </div>
+    <div class="wt-detail-cell">
+      <label>Millésime</label><span>${wine.millesime}</span>
+    </div>
+    <div class="wt-detail-cell">
+      <label>Appellation</label><span>${wine.appellation}</span>
+    </div>
+    <div class="wt-detail-cell">
+      <label>Classification</label>
+      <span style="color:${classifColor};font-weight:700">${wine.classif}</span>
+    </div>
+    ${domaine && domaine.commune ? `<div class="wt-detail-cell"><label>Commune</label><span>${domaine.commune}</span></div>` : ''}
+  `;
+
+  // Description
+  document.getElementById('wineDesc').textContent = DESCRIPTIONS[wine.type] || DESCRIPTIONS.rouge;
+
+  // Tags
+  document.getElementById('wineTags').innerHTML = wine.tags
+    .map(t => `<span class="wt-tag terroir">${t}</span>`)
+    .join('');
+
+  // Price + buy
+  document.getElementById('winePrice').textContent = `${wine.price} €`;
+  const domaineTxt = domaine ? domaine.name : 'ce domaine';
+  document.getElementById('buyInfo').textContent =
+    `Disponible chez ${domaineTxt}. La commande se finalise sur le site officiel du domaine.`;
+
+  // Event listeners
+  document.getElementById('buyBtn').addEventListener('click', openModal);
+  document.getElementById('modalConfirm').addEventListener('click', confirmPurchase);
+  document.getElementById('modalCancel').addEventListener('click', closeModal);
+  document.getElementById('modalBackdrop').addEventListener('click', e => {
+    if (e.target === document.getElementById('modalBackdrop')) closeModal();
+  });
+});
+</script>
+</body>
+</html>

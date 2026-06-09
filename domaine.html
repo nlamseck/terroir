@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terroir — Domaine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    body.page { overflow-y: auto; height: auto; min-height: 100vh; }
+
+    /* ── TOP BAR ── */
+    .dt-bar {
+      position: sticky; top: 0; z-index: 1000;
+      height: 60px; display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px; background: rgba(11,4,8,0.97);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border-bottom: 1px solid var(--border);
+    }
+    .dt-back {
+      display: flex; align-items: center; gap: 6px; color: var(--text2);
+      text-decoration: none; font-size: 14px; font-weight: 500; transition: color var(--ease);
+    }
+    .dt-back:hover { color: var(--gold); }
+    .dt-back svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dt-logo { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; color: var(--text1); }
+
+    /* ── HERO ── */
+    .dt-hero {
+      min-height: 260px; position: relative; overflow: hidden;
+      display: flex; align-items: flex-end;
+    }
+    .dt-hero-bg {
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse at 15% 55%, rgba(74,107,47,0.28) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 25%, rgba(201,148,74,0.14) 0%, transparent 55%),
+        linear-gradient(160deg, #0d0c06 0%, #0b0408 100%);
+    }
+    .dt-hero-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(11,4,8,1) 0%, rgba(11,4,8,0.3) 70%, transparent 100%);
+    }
+    .dt-hero-content {
+      position: relative; z-index: 1; padding: 40px 24px 36px;
+      max-width: 860px; width: 100%; margin: 0 auto;
+    }
+    .dt-hero-tag {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1.4px;
+      color: var(--gold); margin-bottom: 10px; display: flex; align-items: center; gap: 7px;
+    }
+    .dt-hero-tag::before { content: ''; width: 20px; height: 1px; background: var(--gold); display: block; }
+    .dt-title {
+      font-family: 'Playfair Display', serif; font-size: clamp(26px, 4.5vw, 48px);
+      font-weight: 700; color: white; line-height: 1.15; margin-bottom: 16px;
+    }
+    .dt-chips { display: flex; gap: 7px; flex-wrap: wrap; }
+    .dt-chip {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 14px; font-size: 12px; color: rgba(242,234,227,0.7);
+    }
+    .dt-chip.gold { background: rgba(201,148,74,0.12); border-color: rgba(201,148,74,0.28); color: var(--gold); }
+
+    /* ── MAIN ── */
+    .dt-main { max-width: 860px; margin: 0 auto; padding: 44px 24px 96px; display: flex; flex-direction: column; gap: 52px; }
+    .dt-section-title {
+      font-family: 'Playfair Display', serif; font-size: 19px; font-weight: 700; color: var(--text1);
+      margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+    }
+
+    /* ── MAP + INFO ── */
+    .dt-split { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 640px) { .dt-split { grid-template-columns: 1fr; } }
+
+    #domaineMap {
+      height: 270px; border-radius: var(--r); overflow: hidden;
+      border: 1px solid var(--border); position: relative; z-index: 1;
+    }
+
+    .dt-info-stack { display: flex; flex-direction: column; gap: 10px; }
+    .dt-info-row {
+      padding: 13px 16px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); border-radius: var(--r-sm);
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .dt-info-row label {
+      font-size: 10px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 1.1px; color: var(--text3);
+    }
+    .dt-info-row span { font-size: 14px; color: var(--text1); }
+
+    .dt-btn-primary {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 18px; background: var(--wine); border: none; border-radius: var(--r-sm);
+      color: white; font-size: 14px; font-family: inherit; font-weight: 600;
+      cursor: pointer; transition: background var(--ease); text-decoration: none; margin-top: 4px;
+    }
+    .dt-btn-primary:hover { background: var(--wine-bright); }
+    .dt-btn-primary svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .dt-btn-outline {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; background: none; border: 1px solid var(--border);
+      border-radius: var(--r-sm); color: var(--text2); font-size: 14px;
+      font-family: inherit; font-weight: 500; cursor: pointer; transition: all var(--ease); text-decoration: none;
+    }
+    .dt-btn-outline:hover { border-color: var(--gold); color: var(--gold); }
+    .dt-btn-outline svg { stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── DESCRIPTION ── */
+    .dt-desc { font-size: 14px; line-height: 1.75; color: var(--text2); }
+
+    /* ── WINES GRID ── */
+    .dt-wines-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+
+    .dt-wine-card {
+      display: flex; flex-direction: column; gap: 10px;
+      padding: 16px; background: rgba(255,255,255,0.025);
+      border: 1px solid var(--border); border-radius: var(--r);
+      text-decoration: none; transition: border-color var(--ease), background var(--ease);
+      cursor: pointer;
+    }
+    .dt-wine-card:hover { background: rgba(255,255,255,0.05); border-color: rgba(139,26,47,0.4); }
+
+    .dt-wine-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dt-wine-name {
+      font-family: 'Playfair Display', serif; font-size: 14px; font-weight: 700;
+      color: var(--text1); line-height: 1.3; flex: 1;
+    }
+    .dt-wine-badge {
+      padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 700;
+      letter-spacing: 0.2px; white-space: nowrap; flex-shrink: 0;
+    }
+    .dt-wine-badge.rouge { background: rgba(139,26,47,0.25); border: 1px solid rgba(139,26,47,0.45); color: #E06878; }
+    .dt-wine-badge.blanc { background: rgba(201,148,74,0.18); border: 1px solid rgba(201,148,74,0.35); color: var(--gold); }
+
+    .dt-wine-meta { display: flex; gap: 10px; font-size: 11px; color: var(--text3); }
+    .dt-wine-meta span { color: var(--text2); }
+
+    .dt-wine-classif {
+      font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    .dt-wine-classif.grand-cru { color: var(--gold); }
+    .dt-wine-classif.premier-cru { color: #C07040; }
+    .dt-wine-classif.village { color: var(--text2); }
+
+    .dt-wine-price {
+      font-size: 16px; font-weight: 700; color: var(--text1); margin-top: auto;
+    }
+    .dt-wine-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+    .dt-wine-tag {
+      padding: 2px 8px; background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border); border-radius: 10px;
+      font-size: 11px; color: var(--text3);
+    }
+
+    /* ── PLACEHOLDERS ── */
+    .ph-line {
+      height: 9px; border-radius: 6px; width: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.05) 25%, rgba(255,255,255,0.09) 50%, rgba(255,255,255,0.05) 75%);
+      background-size: 200% 100%; animation: shimmer 2.4s ease-in-out infinite;
+    }
+    .ph-line.short { height: 7px; }
+    .ph-line.w80   { width: 80%; }
+    .ph-line.w60   { width: 60%; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    /* ── NEARBY ── */
+    .dt-nearby-list { display: flex; flex-direction: column; gap: 7px; }
+    .dt-nearby-item {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px;
+      background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: var(--r-sm); text-decoration: none; color: var(--text2);
+      font-size: 14px; transition: all var(--ease);
+    }
+    .dt-nearby-item:hover { background: rgba(255,255,255,0.06); border-color: rgba(201,148,74,0.3); color: var(--text1); transform: translateX(3px); }
+    .dt-nearby-item .dt-nearby-name { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dt-nearby-dist { font-size: 11px; color: var(--text3); white-space: nowrap; margin-left: auto; padding-left: 8px; }
+
+    /* ── NOT FOUND ── */
+    .dt-not-found {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      min-height: 60vh; gap: 16px; color: var(--text2); font-size: 16px; text-align: center;
+    }
+    .dt-not-found a { color: var(--gold); text-decoration: none; font-weight: 600; }
+
+    /* ── LEAFLET OVERRIDES ── */
+    .leaflet-tooltip.dt-tip {
+      background: rgba(11,4,8,0.94) !important; border: 1px solid rgba(139,26,47,0.4) !important;
+      border-radius: var(--r-sm) !important; color: var(--text1) !important;
+      font-family: 'Inter', sans-serif !important; font-size: 12px !important; font-weight: 600 !important;
+      padding: 5px 10px !important; box-shadow: 0 4px 16px rgba(0,0,0,0.45) !important;
+    }
+    .leaflet-tooltip.dt-tip::before { display: none !important; }
+    .leaflet-control-zoom a { background: rgba(255,255,255,0.92) !important; color: #404040 !important; border-color: rgba(0,0,0,0.1) !important; }
+  </style>
+</head>
+<body class="page">
+
+<header class="dt-bar">
+  <a href="index.html" class="dt-back">
+    <svg viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+    Carte
+  </a>
+  <div class="dt-logo">Terroir</div>
+  <div></div>
+</header>
+
+<section class="dt-hero">
+  <div class="dt-hero-bg"></div>
+  <div class="dt-hero-overlay"></div>
+  <div class="dt-hero-content">
+    <div class="dt-hero-tag" id="heroTag">Bourgogne · Domaine viticole</div>
+    <h1 class="dt-title" id="domaineTitle">—</h1>
+    <div class="dt-chips" id="domaineChips"></div>
+  </div>
+</section>
+
+<main class="dt-main" id="mainContent">
+
+  <!-- Localisation + actions -->
+  <section>
+    <div class="dt-split">
+      <div id="domaineMap"></div>
+      <div class="dt-info-stack">
+        <div class="dt-info-row">
+          <label>Région</label>
+          <span>Bourgogne, France</span>
+        </div>
+        <div class="dt-info-row" id="communeRow" style="display:none">
+          <label>Commune</label>
+          <span id="communeVal">—</span>
+        </div>
+        <div class="dt-info-row" id="superficieRow" style="display:none">
+          <label>Superficie</label>
+          <span id="superficieVal">—</span>
+        </div>
+        <div class="dt-info-row" id="fondeRow" style="display:none">
+          <label>Fondé en</label>
+          <span id="fondeVal">—</span>
+        </div>
+        <div class="dt-info-row">
+          <label>Coordonnées</label>
+          <span id="coordsVal">—</span>
+        </div>
+        <a id="externalLink" href="#" target="_blank" rel="noopener" class="dt-btn-primary" style="display:none">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          Site officiel
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Description -->
+  <section id="descSection" style="display:none">
+    <h2 class="dt-section-title">Le domaine</h2>
+    <p class="dt-desc" id="domaineDesc"></p>
+  </section>
+
+  <!-- Vins produits -->
+  <section>
+    <h2 class="dt-section-title">Vins produits</h2>
+    <div class="dt-wines-grid" id="winesGrid">
+      <!-- populated by JS or shimmer placeholders -->
+      <div class="dt-wine-card" style="pointer-events:none">
+        <div class="dt-wine-card-top">
+          <div style="width:12px;height:12px;border-radius:50%;background:var(--wine);opacity:0.5"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;margin-left:8px">
+            <div class="ph-line w80"></div>
+            <div class="ph-line short w60"></div>
+          </div>
+        </div>
+        <div class="ph-line short"></div>
+      </div>
+      <div class="dt-wine-card" style="pointer-events:none">
+        <div class="dt-wine-card-top">
+          <div style="width:12px;height:12px;border-radius:50%;background:var(--gold);opacity:0.4"></div>
+          <div style="flex:1;display:flex;flex-direction:column;gap:6px;margin-left:8px">
+            <div class="ph-line"></div>
+            <div class="ph-line short w80"></div>
+          </div>
+        </div>
+        <div class="ph-line short w60"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Domaines à proximité -->
+  <section>
+    <h2 class="dt-section-title">Domaines à proximité</h2>
+    <div class="dt-nearby-list" id="nearbyList"></div>
+  </section>
+
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/domaines.js"></script>
+<script src="js/wines.js"></script>
+<script>
+let domaine = null;
+let miniMap = null;
+
+function classifClass(classif) {
+  if (!classif) return 'village';
+  const c = classif.toLowerCase();
+  if (c.includes('grand')) return 'grand-cru';
+  if (c.includes('1er') || c.includes('premier')) return 'premier-cru';
+  return 'village';
+}
+
+function distKm(a, b) {
+  const R = 6371;
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLng = (b.lng - a.lng) * Math.PI / 180;
+  const s = Math.sin(dLat/2)**2 + Math.cos(a.lat*Math.PI/180) * Math.cos(b.lat*Math.PI/180) * Math.sin(dLng/2)**2;
+  return (R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1-s))).toFixed(1);
+}
+
+function renderWines() {
+  const grid = document.getElementById('winesGrid');
+  const wines = (typeof WINES !== 'undefined' ? WINES : []).filter(w => w.domaine_id === domaine.id);
+  if (!wines.length) return;
+
+  grid.innerHTML = wines.map(w => {
+    const classLabel = { 'Grand Cru': 'Grand Cru', '1er Cru': '1er Cru', 'Village': 'Village', 'Régionale': 'Régionale' }[w.classif] || w.classif;
+    const classifCls = classifClass(w.classif);
+    const tagsHtml = w.tags.map(t => `<span class="dt-wine-tag">${t}</span>`).join('');
+    return `
+      <a class="dt-wine-card" href="wine.html?id=${w.id}">
+        <div class="dt-wine-card-top">
+          <span class="dt-wine-name">${w.name}</span>
+          <span class="dt-wine-badge ${w.type}">${w.type === 'rouge' ? 'Rouge' : 'Blanc'}</span>
+        </div>
+        <div class="dt-wine-meta">
+          <span>${w.millesime}</span>
+          <span>·</span>
+          <span>${w.cepage}</span>
+        </div>
+        <div class="dt-wine-classif ${classifCls}">${classLabel}</div>
+        <div class="dt-wine-tags">${tagsHtml}</div>
+        <div class="dt-wine-price">${w.price} €</div>
+      </a>`;
+  }).join('');
+}
+
+function renderNearby() {
+  const nearby = DOMAINES
+    .filter(d => d.id !== domaine.id)
+    .map(d => ({ ...d, dist: parseFloat(distKm(domaine, d)) }))
+    .sort((a, b) => a.dist - b.dist)
+    .slice(0, 6);
+
+  document.getElementById('nearbyList').innerHTML = nearby.map(d => `
+    <a href="domaine.html?id=${d.id}" class="dt-nearby-item">
+      <span style="font-size:15px;flex-shrink:0">🍇</span>
+      <span class="dt-nearby-name">${d.name}</span>
+      <span class="dt-nearby-dist">${d.dist} km</span>
+    </a>`).join('');
+}
+
+function initMiniMap() {
+  if (!domaine || miniMap) return;
+  miniMap = L.map('domaineMap', {
+    center: [domaine.lat, domaine.lng], zoom: 13,
+    zoomControl: true, scrollWheelZoom: false,
+  });
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    attribution: '© OSM © CARTO', subdomains: 'abcd', maxZoom: 18,
+  }).addTo(miniMap);
+
+  const icon = L.divIcon({
+    html: '<div style="width:12px;height:12px;background:#C9944A;border:2px solid #7A5515;border-radius:50%;box-shadow:0 2px 10px rgba(0,0,0,0.55)"></div>',
+    iconSize: [12, 12], iconAnchor: [6, 6], className: '',
+  });
+  L.marker([domaine.lat, domaine.lng], { icon })
+    .addTo(miniMap)
+    .bindTooltip(domaine.name, { permanent: false, className: 'dt-tip', offset: [0, -10] });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const id = new URLSearchParams(window.location.search).get('id');
+  domaine = id ? (DOMAINES.find(d => d.id === id) || null) : null;
+
+  if (!domaine) {
+    document.getElementById('mainContent').style.display = 'none';
+    document.querySelector('.dt-hero').style.display = 'none';
+    document.body.insertAdjacentHTML('beforeend',
+      '<div class="dt-not-found"><p>Domaine introuvable.</p><a href="index.html">← Retour à la carte</a></div>');
+    return;
+  }
+
+  document.title = `Terroir — ${domaine.name}`;
+  document.getElementById('domaineTitle').textContent = domaine.name;
+
+  const appellation = domaine.commune || 'Bourgogne';
+  document.getElementById('heroTag').textContent = `Bourgogne · ${appellation}`;
+
+  document.getElementById('domaineChips').innerHTML = `
+    <span class="dt-chip">📍 ${appellation}</span>
+    <span class="dt-chip">🍇 Domaine viticole</span>
+    ${domaine.superficie ? `<span class="dt-chip gold">${domaine.superficie}</span>` : ''}
+  `;
+
+  document.getElementById('coordsVal').textContent =
+    `${domaine.lat.toFixed(5)}°N  ${domaine.lng.toFixed(5)}°E`;
+
+  if (domaine.commune) {
+    document.getElementById('communeVal').textContent = domaine.commune;
+    document.getElementById('communeRow').style.display = '';
+  }
+  if (domaine.superficie) {
+    document.getElementById('superficieVal').textContent = domaine.superficie;
+    document.getElementById('superficieRow').style.display = '';
+  }
+  if (domaine.fonde) {
+    document.getElementById('fondeVal').textContent = domaine.fonde;
+    document.getElementById('fondeRow').style.display = '';
+  }
+
+  if (domaine.url) {
+    const ext = document.getElementById('externalLink');
+    ext.href = domaine.url;
+    ext.style.display = '';
+  }
+
+  if (domaine.description) {
+    document.getElementById('domaineDesc').textContent = domaine.description;
+    document.getElementById('descSection').style.display = '';
+  }
+
+  renderWines();
+  renderNearby();
+  initMiniMap();
+});
+</script>
+</body>
+</html>

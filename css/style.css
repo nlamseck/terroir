@@ -833,3 +833,11 @@ body.page { overflow-y: auto; height: auto; }
 .tp-btn:hover {
   background: rgba(201,148,74,0.1);
 }
+.tp-btn-primary {
+  background: var(--wine); border-color: var(--wine); color: white; margin-bottom: 5px;
+}
+.tp-btn-primary:hover { background: var(--wine-bright); border-color: var(--wine-bright); }
+
+/* ─── WINE TYPE BADGES ───────────────────────────────────────────────────────── */
+.wc-type-badge.rouge { background: rgba(139,26,47,0.25); border: 1px solid rgba(139,26,47,0.45); color: #E06878; }
+.wc-type-badge.blanc { background: rgba(201,148,74,0.18); border: 1px solid rgba(201,148,74,0.35); color: var(--gold); }
